@@ -39,10 +39,19 @@ export function TrophyGlassCase({
 }) {
   if (hide) return null;
 
+  const groupRef = useRef();
+  useEffect(() => {
+    if (groupRef.current) {
+      groupRef.current.traverse((child) => {
+        child.layers.set(1);
+      });
+    }
+  }, []);
+
   const strutThickness = 0.008;
 
   return (
-    <group position={position} raycast={() => null}>
+    <group ref={groupRef} position={position} raycast={() => null}>
       {/* 1. Main Glass Showcase Box */}
       <mesh raycast={() => null}>
         <boxGeometry args={[width, height, depth]} />

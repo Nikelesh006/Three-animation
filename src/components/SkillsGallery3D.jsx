@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox, Text } from '@react-three/drei';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import dhoniCutoutUrl from '../assets/dhoni-cutout.png';
+import dhoniFallbackUrl from '../assets/dhoni.png';
 import p01 from '../assets/gallery/web/photo-01.webp';
 import p02 from '../assets/gallery/web/photo-02.webp';
 import p03 from '../assets/gallery/web/photo-03.webp';
@@ -14,6 +15,7 @@ import p07 from '../assets/gallery/web/photo-07.webp';
 import p08 from '../assets/gallery/web/photo-08.webp';
 import p09 from '../assets/gallery/web/photo-09.webp';
 import FramedGalleryPhotos, { placeInZone, PHOTO_ASPECTS, getFrameMetrics } from './FramedGalleryPhotos';
+import WallProjector from './WallProjector';
 import { SKILL_CATEGORIES } from '../constants/skillsData';
 import {
   IccWorldCupTrophy,
@@ -81,6 +83,25 @@ export const PREVIEW_DRIFT_AMP = 0.16;
 export const PREVIEW_DRIFT_PERIOD = 20;
 export const PREVIEW_PARALLAX_MAX_DEG = 1.8;
 
+// 8b. Wall Projector Constants (Editable directly)
+export const PROJECTOR = {
+  enabled: true,
+  mode: 'single',                  // 'single' (one poster) or 'slideshow'
+  image: dhoniCutoutUrl || dhoniFallbackUrl, // src/assets/dhoni-cutout.png (transparent PNG of him in the yellow jersey; fall back to dhoni.png if missing)
+  slides: [dhoniCutoutUrl || dhoniFallbackUrl, '/ms_dhoni_2011.jpg', '/ms_dhoni_batting.jpg', '/ms_dhoni.jpg'], // used only in slideshow mode: array of image urls, crossfaded every 6 s
+  wall: 'accent',                  // project onto the accent wall (navy) in the main exhibit zone
+  imageHeight: 2.8,                // meters (width = height x the image's real aspect ratio, capped at 3.4 m wide)
+  centerHeight: 2.3,               // image center above the floor
+  throwDistance: 4.6,              // lens to wall, meters
+  mountHeight: 5.3,                // lens height above the floor (must be under the 6.5 m ceiling)
+  mountOffsetX: 0,                 // sideways offset of the projector from the image center
+  keystone: 0.06,                  // 0..0.15: top edge of the image is wider than the bottom, like a real projector aimed down
+  brightness: 1.0,
+  beamOpacity: 0.12,
+  dust: 140,                       // particle count
+  autoStart: true,
+};
+
 // 9. MS Dhoni Cutout Standee Constants (Raised figureHeight 1.25m, pedestalHeight 1.0m, stone body, gold edge)
 export const TRIMMED_WIDTH = 653;
 export const TRIMMED_HEIGHT = 964;
@@ -104,37 +125,37 @@ export const STANDEE = {
 export const ZONES = [
   {
     id: 'zone-1',
-    title: 'THE INAUGURAL CROWN',
-    era: '2007 · ICC WORLD TWENTY20',
-    wallPos: [-10.45, 2.7, -4.75],
+    title: '2007 T20 WORLD CUP',
+    era: '2007 · INAUGURAL CHAMPIONS',
+    wallPos: [-10.45, 2.7, -3.2],
     wallRot: [0, Math.PI / 2, 0]
   },
   {
     id: 'zone-2',
-    title: 'CHAMPIONS OF THE WORLD',
-    era: '2011 · ICC CRICKET WORLD CUP',
-    wallPos: [-10.45, 2.7, 1.5],
+    title: '2011 WORLD CUP',
+    era: '2011 · CHAMPIONS OF THE WORLD',
+    wallPos: [-10.45, 2.7, 3.2],
     wallRot: [0, Math.PI / 2, 0]
   },
   {
     id: 'zone-3',
-    title: 'THE TRIPLE CROWN',
-    era: '2013 · ICC CHAMPIONS TROPHY',
-    wallPos: [0.0, 2.5, -6.95],
+    title: '2013 CHAMPIONS TROPHY',
+    era: '2013 · THE TRIPLE CROWN',
+    wallPos: [-2.0, 2.5, -6.95],
     wallRot: [0, 0, 0]
   },
   {
     id: 'zone-4',
-    title: 'CSK DYNASTY & 5× IPL CROWNS',
-    era: '2010–2023 · THALA DHONI',
-    wallPos: [-1.0, 2.7, 6.95],
+    title: 'CSK YEARS',
+    era: '2010–2023 · 5× IPL TITLES',
+    wallPos: [-3.0, 2.7, 6.95],
     wallRot: [0, Math.PI, 0]
   },
   {
     id: 'zone-5',
-    title: 'CAPTAIN COOL & IMMORTAL RECORDS',
-    era: 'CAREER MILESTONES & NUMBERS',
-    wallPos: [0.0, 5.7, -6.95],
+    title: 'CAREER MILESTONES',
+    era: '17,266 RUNS · 829 DISMISSALS',
+    wallPos: [-2.0, 5.7, -6.95],
     wallRot: [0, 0, 0]
   }
 ];
@@ -763,7 +784,7 @@ function LoftArchitecture({ onWallClick }) {
       {/* 16. Recommended Guided Tour Gold Path on Floor */}
       <RecommendedFloorPath />
 
-      {/* 17. Zone Headings on Walls */}
+      {/* 17. Zone Headings on Walls (Title 14 cm, Era 6 cm, left-aligned, near-black or white on accent wall) */}
       {ZONES.map((zone) => {
         const isOnAccentWall = ACCENT_WALL === 'navy' && zone.wallPos[0] < -10;
         return (
@@ -772,12 +793,12 @@ function LoftArchitecture({ onWallClick }) {
               position={[0, 0.12, 0.02]}
               fontSize={0.14}
               color={isOnAccentWall ? '#ffffff' : '#111111'}
-              anchorX="center"
+              anchorX="left"
               anchorY="middle"
               font={undefined}
               fontWeight="bold"
               maxWidth={3.6}
-              textAlign="center"
+              textAlign="left"
             >
               {zone.title}
             </Text>
@@ -785,11 +806,11 @@ function LoftArchitecture({ onWallClick }) {
               position={[0, -0.06, 0.02]}
               fontSize={0.06}
               color={isOnAccentWall ? '#cbd5e1' : '#4b5563'}
-              anchorX="center"
+              anchorX="left"
               anchorY="middle"
               font={undefined}
               maxWidth={3.6}
-              textAlign="center"
+              textAlign="left"
             >
               {zone.era}
             </Text>
@@ -806,7 +827,8 @@ function LoftArchitecture({ onWallClick }) {
 function StandeeFigure({
   onSelect,
   isAiming = false,
-  isReducedMotion = false
+  isReducedMotion = false,
+  hideLightPool = false
 }) {
   const { gl } = useThree();
   const pivotRef = useRef();
@@ -938,7 +960,7 @@ function StandeeFigure({
   return (
     <group position={[STANDEE.position.x, 0, STANDEE.position.z]}>
       {/* 1. Fake Light Pool on Floor */}
-      {lightTexture && (
+      {!hideLightPool && lightTexture && (
         <mesh position={[0, 0.003, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[1.8, 1.8]} />
           <meshBasicMaterial
@@ -1296,7 +1318,15 @@ function LoftController({
   aimedPhotoId,
   setAimedPhotoId,
   photosWithLayout,
-  setShowInspectPrompt
+  setShowInspectPrompt,
+  onSelectPanel,
+  isAimingProjector,
+  setIsAimingProjector,
+  isAimingProjectorImage,
+  setIsAimingProjectorImage,
+  onToggleProjector,
+  onInspectProjectorImage,
+  onNextProjectorSlide
 }) {
   const { camera, gl } = useThree();
   const isPointerLocked = useRef(false);
@@ -1305,7 +1335,10 @@ function LoftController({
 
   const euler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
   const isAimingStandeeRef = useRef(false);
+  const isAimingProjectorRef = useRef(false);
+  const isAimingProjectorImageRef = useRef(false);
   const aimedPhotoIdRef = useRef(null);
+  const aimedCategoryIdRef = useRef(null);
 
   const keysPressed = useRef({
     w: false,
@@ -1343,46 +1376,56 @@ function LoftController({
         { name: '2007 T20 World Cup Trophy', pos: [-4.6, 1.3, 1.6] },
         { name: '2013 Champions Trophy', pos: [3.6, 1.3, 1.6] },
         { name: '5× IPL Trophy (Mezzanine)', pos: [0, 4.3, -4.6] },
+        { name: 'Projected Poster', pos: [-ROOM_WIDTH / 2 + 0.01, PROJECTOR.centerHeight, 0.0] },
+        { name: 'Ceiling Projector', pos: [-ROOM_WIDTH / 2 + PROJECTOR.throwDistance, PROJECTOR.mountHeight, PROJECTOR.mountOffsetX || 0] },
         ...(photosWithLayout || []).map((p) => ({ name: `Photo #${p.id} (${p.zone})`, pos: p.position })),
         ...SKILL_CATEGORIES.map((c) => ({ name: `Panel: ${c.title}`, pos: c.position }))
       ];
 
-      const auditResults = [];
-
-      viewpoints.forEach((vp) => {
-        const vpVec = new THREE.Vector3(...vp.pos);
-        exhibits.forEach((ex) => {
-          const exVec = new THREE.Vector3(...ex.pos);
-          const dir = exVec.clone().sub(vpVec);
-          const dist = dir.length();
-          dir.normalize();
-
-          // Check intersection with pillar AABB at [PILLAR_X, -2.5]
-          const pillarBox = new THREE.Box3(
-            new THREE.Vector3(PILLAR_X - 0.2, 0, PILLAR_Z - 0.2),
-            new THREE.Vector3(PILLAR_X + 0.2, MEZZANINE_HEIGHT, PILLAR_Z + 0.2)
-          );
-          const ray = new THREE.Ray(vpVec, dir);
-          const hit = ray.intersectBox(pillarBox, new THREE.Vector3());
-          const isBlockedByPillar = hit && vpVec.distanceTo(hit) < dist - 0.1;
-
-          auditResults.push({
-            viewpoint: vp.name,
-            exhibit: ex.name,
-            blocked: Boolean(isBlockedByPillar),
-            blocker: isBlockedByPillar ? 'Pillar' : 'None'
+      const runSingleAudit = (pillarX) => {
+        const pillarBox = new THREE.Box3(
+          new THREE.Vector3(pillarX - 0.2, 0, PILLAR_Z - 0.2),
+          new THREE.Vector3(pillarX + 0.2, MEZZANINE_HEIGHT, PILLAR_Z + 0.2)
+        );
+        const results = [];
+        viewpoints.forEach((vp) => {
+          const vpVec = new THREE.Vector3(...vp.pos);
+          exhibits.forEach((ex) => {
+            const exVec = new THREE.Vector3(...ex.pos);
+            const dir = exVec.clone().sub(vpVec);
+            const dist = dir.length();
+            dir.normalize();
+            const ray = new THREE.Ray(vpVec, dir);
+            const hit = ray.intersectBox(pillarBox, new THREE.Vector3());
+            const isBlockedByPillar = hit && vpVec.distanceTo(hit) < dist - 0.1;
+            results.push({
+              viewpoint: vp.name,
+              exhibit: ex.name,
+              blocked: Boolean(isBlockedByPillar),
+              blocker: isBlockedByPillar ? 'Pillar' : 'None'
+            });
           });
         });
-      });
+        return {
+          total: results.length,
+          blocked: results.filter((r) => r.blocked).length,
+          blockedItems: results.filter((r) => r.blocked),
+          details: results
+        };
+      };
 
-      const blockedCount = auditResults.filter((r) => r.blocked).length;
-      console.log(`[Gallery Line-of-Sight Audit] Tested ${auditResults.length} sightlines across 5 standing positions.`);
-      console.log(`[Gallery Line-of-Sight Audit] Blocked sightlines: ${blockedCount}. Pillar shifted to X = ${PILLAR_X}m.`);
+      const auditBefore = runSingleAudit(0.0);
+      const auditAfter = runSingleAudit(PILLAR_X);
+
+      console.log(`[Gallery Line-of-Sight Audit] Tested ${auditAfter.total} sightlines across 5 standing positions.`);
+      console.log(`[Gallery Line-of-Sight Audit] Before fix (Pillar at X = 0.0m): ${auditBefore.blocked} blocked sightlines.`);
+      auditBefore.blockedItems.forEach((b) => console.log(`  - Blocked: ${b.viewpoint} -> ${b.exhibit}`));
+      console.log(`[Gallery Line-of-Sight Audit] After fix (Pillar shifted to X = ${PILLAR_X}m): ${auditAfter.blocked} blocked sightlines.`);
+
       window.__loftAuditResults = {
-        total: auditResults.length,
-        blocked: blockedCount,
-        pillarX: PILLAR_X,
-        details: auditResults
+        before: auditBefore,
+        after: auditAfter,
+        pillarX: PILLAR_X
       };
       return window.__loftAuditResults;
     };
@@ -1413,11 +1456,22 @@ function LoftController({
       }
       if (e.key === 'e' || e.key === 'E') {
         if (mode === 'walk') {
-          if (isAimingStandeeRef.current) {
+          if (isAimingProjectorRef.current) {
+            onToggleProjector?.();
+          } else if (isAimingProjectorImageRef.current) {
+            if (PROJECTOR.mode === 'slideshow') {
+              onNextProjectorSlide?.();
+            } else {
+              onInspectProjectorImage?.();
+            }
+          } else if (isAimingStandeeRef.current) {
             onSelectStandee?.();
           } else if (aimedPhotoIdRef.current !== null) {
             const p = photosWithLayout?.find((item) => item.id === aimedPhotoIdRef.current);
             if (p) onSelectPhoto?.(p);
+          } else if (aimedCategoryIdRef.current !== null) {
+            const cat = SKILL_CATEGORIES.find((item) => item.id === aimedCategoryIdRef.current);
+            if (cat) onSelectPanel?.(cat);
           }
         }
       }
@@ -1436,7 +1490,7 @@ function LoftController({
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
     };
-  }, [mode, selectedCategory, setMode, setSelectedCategory, onExit, onSelectStandee, onSelectPhoto, photosWithLayout]);
+  }, [mode, selectedCategory, setMode, setSelectedCategory, onExit, onSelectStandee, onSelectPhoto, onSelectPanel, photosWithLayout, onToggleProjector, onInspectProjectorImage, onNextProjectorSlide]);
 
   // Mouse & Touch Look Listeners
   useEffect(() => {
@@ -1472,6 +1526,18 @@ function LoftController({
 
     const onMouseDown = (e) => {
       if (mode !== 'walk') return;
+      if (isAimingProjectorRef.current) {
+        onToggleProjector?.();
+        return;
+      }
+      if (isAimingProjectorImageRef.current) {
+        if (PROJECTOR.mode === 'slideshow') {
+          onNextProjectorSlide?.();
+        } else {
+          onInspectProjectorImage?.();
+        }
+        return;
+      }
       if (isAimingStandeeRef.current) {
         onSelectStandee?.();
         return;
@@ -1730,6 +1796,67 @@ function LoftController({
         }
       }
 
+      // Aim check towards Exhibit Panels / Trophies
+      let newlyAimedCategory = null;
+      for (const cat of SKILL_CATEGORIES) {
+        const catPos = new THREE.Vector3(...cat.position);
+        const toCat = catPos.clone().sub(camera.position);
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+        const distAlongRay = toCat.dot(camDir);
+        if (distAlongRay > 0 && distAlongRay <= 8.0) {
+          const pointOnRay = camera.position.clone().add(camDir.clone().multiplyScalar(distAlongRay));
+          const perpDist = pointOnRay.distanceTo(catPos);
+          if (perpDist <= 0.85) {
+            newlyAimedCategory = cat.id;
+            if (distAlongRay <= 4.0) canInspectDistance = true;
+            break;
+          }
+        }
+      }
+      aimedCategoryIdRef.current = newlyAimedCategory;
+
+      // Aim check towards Ceiling Projector & Projected Poster
+      if (PROJECTOR.enabled) {
+        const projPos = new THREE.Vector3(-ROOM_WIDTH / 2 + PROJECTOR.throwDistance, PROJECTOR.mountHeight, PROJECTOR.mountOffsetX || 0);
+        const camPos = camera.position.clone();
+        const toProj = projPos.clone().sub(camPos);
+        const camDir = new THREE.Vector3();
+        camera.getWorldDirection(camDir);
+
+        const distProj = toProj.dot(camDir);
+        let aimedProj = false;
+        if (distProj > 0 && distProj <= 8.0) {
+          const pointOnRay = camPos.clone().add(camDir.clone().multiplyScalar(distProj));
+          const perpDist = pointOnRay.distanceTo(projPos);
+          if (perpDist <= 0.6) {
+            aimedProj = true;
+            if (distProj <= 5.5) canInspectDistance = true;
+          }
+        }
+        if (isAimingProjectorRef.current !== aimedProj) {
+          isAimingProjectorRef.current = aimedProj;
+          setIsAimingProjector?.(aimedProj);
+        }
+
+        const imagePos = new THREE.Vector3(-ROOM_WIDTH / 2 + 0.01, PROJECTOR.centerHeight, 0);
+        const toImage = imagePos.clone().sub(camPos);
+        const distImg = toImage.dot(camDir);
+        let aimedImg = false;
+        if (distImg > 0 && distImg <= 8.0) {
+          const pointOnRay = camPos.clone().add(camDir.clone().multiplyScalar(distImg));
+          const perpDist = pointOnRay.distanceTo(imagePos);
+          if (perpDist <= 1.4) {
+            aimedImg = true;
+            if (distImg <= 4.5) canInspectDistance = true;
+          }
+        }
+        if (isAimingProjectorImageRef.current !== aimedImg) {
+          isAimingProjectorImageRef.current = aimedImg;
+          setIsAimingProjectorImage?.(aimedImg);
+        }
+      }
+
       setShowInspectPrompt?.(canInspectDistance);
     }
   });
@@ -1757,6 +1884,34 @@ export default function SkillsGallery3D({
   const [isAimingStandee, setIsAimingStandee] = useState(false);
   const [aimedPhotoId, setAimedPhotoId] = useState(null);
   const [showInspectPrompt, setShowInspectPrompt] = useState(false);
+  const [isAimingProjector, setIsAimingProjector] = useState(false);
+  const [isAimingProjectorImage, setIsAimingProjectorImage] = useState(false);
+  const [hoveredProjectorItem, setHoveredProjectorItem] = useState(null);
+  const [isProjectorOn, setIsProjectorOn] = useState(true);
+
+  const togglePowerRef = useRef(null);
+  const nextSlideRef = useRef(null);
+
+  const handleToggleProjector = useCallback(() => {
+    togglePowerRef.current?.();
+  }, []);
+
+  const handleNextProjectorSlide = useCallback(() => {
+    nextSlideRef.current?.();
+  }, []);
+
+  const handleInspectProjectorImage = useCallback(() => {
+    setSelectedCategory({
+      id: 'projector-poster',
+      isProjectorPoster: true,
+      title: 'MS Dhoni Poster Projection',
+      description: 'Optical projection on navy accent wall.',
+      floor: 0,
+      inspectCam: [-7.49, 2.3, 0.0],
+      inspectTarget: [-10.49, 2.3, 0.0]
+    });
+    setMode('inspect');
+  }, []);
 
   const photosWithLayout = useMemo(() => {
     const zones = ['south', 'northUnder', 'upperNorthWest', 'upperWestEnd'];
@@ -1851,6 +2006,29 @@ export default function SkillsGallery3D({
     }
     return () => cancelAnimationFrame(frameId);
   }, [isVisible]);
+
+  // Rolling Frame Time & FPS Performance Monitor
+  useEffect(() => {
+    let frameTimes = [];
+    let lastT = performance.now();
+    let frameId;
+    const measure = (now) => {
+      const dt = now - lastT;
+      lastT = now;
+      if (dt > 0 && dt < 200) {
+        frameTimes.push(dt);
+        if (frameTimes.length > 120) frameTimes.shift();
+        const avgDt = frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length;
+        window.__loftPerformance = {
+          fps: Math.round(1000 / avgDt),
+          frameTimeMs: Math.round(avgDt * 100) / 100
+        };
+      }
+      frameId = requestAnimationFrame(measure);
+    };
+    frameId = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   const handleHover = useCallback((id) => {
     setHoveredPanelId(id);
@@ -1954,9 +2132,11 @@ export default function SkillsGallery3D({
           <GalleryEnvironment />
 
           {/* Lighting (Lowered ~15% for spotlit objects to stand out; total real lights capped at 6) */}
-          {/* Light 1: Directional Sunlight with Shadows */}
-          <ambientLight intensity={1.10} />
-          <hemisphereLight skyColor="#ffffff" groundColor="#d9d7d1" intensity={0.85} />
+          {/* Light 1: Ambient Light */}
+          <ambientLight intensity={0.93} />
+          {/* Light 2: Hemisphere Light */}
+          <hemisphereLight skyColor="#ffffff" groundColor="#d9d7d1" intensity={0.72} />
+          {/* Light 3: Directional Sunlight with Shadows */}
           <directionalLight
             position={[9, 8, 5]}
             intensity={1.10}
@@ -1972,13 +2152,7 @@ export default function SkillsGallery3D({
             shadow-camera-bottom={-8.5}
           />
 
-          {/* Light 2: Main Hall Ambient Fill */}
-          <pointLight position={[0, 5.8, 0]} intensity={0.34} distance={18} color="#ffffff" />
-
-          {/* Light 3: Soft Fill Light under the Mezzanine */}
-          <pointLight position={[0, 2.0, -4.75]} intensity={0.58} distance={12} color="#ffffff" />
-
-          {/* REAL SPOTLIGHT 3: South Wall Hero Piece (Photo 2) */}
+          {/* REAL SPOTLIGHT 3: South Wall Hero Piece (Photo 2 - T20 Triumph, no shadows) */}
           <spotLight
             position={[-4.5, 4.5, 4.5]}
             target-position={[-4.5, 1.6, 6.99]}
@@ -1995,6 +2169,25 @@ export default function SkillsGallery3D({
               if (selectedCategory) handleCloseInspect();
             }}
           />
+
+          {/* Ceiling Projector & Accent Wall Poster Projection */}
+          {PROJECTOR.enabled && (
+            <WallProjector
+              config={PROJECTOR}
+              roomWidth={ROOM_WIDTH}
+              accentWallColor={ACCENT_WALL}
+              isQualityReduced={dpr[1] === 1}
+              isReducedMotion={isReducedMotion}
+              isPreviewMode={mode === 'preview'}
+              onInspectImage={handleInspectProjectorImage}
+              onHoverStateChange={(item, isHovered) => {
+                setHoveredProjectorItem(isHovered ? item : null);
+              }}
+              togglePowerRef={togglePowerRef}
+              nextSlideRef={nextSlideRef}
+              onPowerStateChange={setIsProjectorOn}
+            />
+          )}
 
           {/* Centerpiece Plinth [0, 0, 1.6]: Rotating 2011 Trophy inside Glass Case + REAL SPOTLIGHT 2 */}
           <Centerpiece
@@ -2033,6 +2226,7 @@ export default function SkillsGallery3D({
               onSelect={handleSelectStandee}
               isAiming={isAimingStandee}
               isReducedMotion={isReducedMotion}
+              hideLightPool={dpr[1] === 1}
             />
           )}
 
@@ -2085,6 +2279,14 @@ export default function SkillsGallery3D({
             setAimedPhotoId={setAimedPhotoId}
             photosWithLayout={photosWithLayout}
             setShowInspectPrompt={setShowInspectPrompt}
+            onSelectPanel={handleSelectPanel}
+            isAimingProjector={isAimingProjector}
+            setIsAimingProjector={setIsAimingProjector}
+            isAimingProjectorImage={isAimingProjectorImage}
+            setIsAimingProjectorImage={setIsAimingProjectorImage}
+            onToggleProjector={handleToggleProjector}
+            onInspectProjectorImage={handleInspectProjectorImage}
+            onNextProjectorSlide={handleNextProjectorSlide}
           />
         </Suspense>
       </Canvas>
@@ -2179,19 +2381,44 @@ export default function SkillsGallery3D({
       )}
 
       {/* 5. OVERLAY: BOTTOM CENTER INSPECT PROMPT PILL (150ms fade-in when within 4m of inspectable item) */}
-      {showInspectPrompt && (
-        <div
-          className="fixed bottom-10 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-opacity duration-150 ease-out flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-950/85 backdrop-blur-md border border-white/20 text-white font-mono text-xs sm:text-sm shadow-2xl animate-in fade-in duration-150"
-        >
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-          <span className="font-semibold text-amber-300">
-            {mode === 'preview' ? 'Click to inspect' : 'Press E to inspect'}
-          </span>
-        </div>
-      )}
+      {(() => {
+        const isAimedAtProj = isAimingProjector || hoveredProjectorItem === 'projector';
+        const isAimedAtImg = isAimingProjectorImage || hoveredProjectorItem === 'image';
+        const isVisible = mode === 'walk'
+          ? (showInspectPrompt || isAimedAtProj || isAimedAtImg)
+          : (hoveredPanelId !== null || aimedPhotoId !== null || isAimingStandee || hoveredProjectorItem !== null);
 
-      {/* Click anywhere on screen to return to walk mode when viewing standee or captionless photo */}
-      {mode === 'inspect' && (selectedCategory?.isStandee || (selectedCategory?.isPhoto && (!selectedCategory?.caption || !selectedCategory?.caption.trim()))) && (
+        if (!isVisible) return null;
+
+        let promptText = mode === 'preview' ? 'Click to inspect' : 'E to inspect';
+        if (isAimedAtProj) {
+          promptText = mode === 'preview'
+            ? 'Click to toggle power'
+            : (isProjectorOn ? 'E to turn off' : 'E to turn on');
+        } else if (isAimedAtImg) {
+          if (mode === 'preview') {
+            promptText = 'Click to inspect';
+          } else if (PROJECTOR.mode === 'slideshow') {
+            promptText = 'E to change image';
+          } else {
+            promptText = 'E to inspect';
+          }
+        }
+
+        return (
+          <div
+            className="fixed bottom-10 left-1/2 -translate-x-1/2 z-30 pointer-events-none transition-opacity duration-150 ease-out flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-950/85 backdrop-blur-md border border-white/20 text-white font-mono text-xs sm:text-sm shadow-2xl animate-in fade-in duration-150"
+          >
+            <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <span className="font-semibold text-amber-300">
+              {promptText}
+            </span>
+          </div>
+        );
+      })()}
+
+      {/* Click anywhere on screen to return to walk mode when viewing standee, projected poster, or captionless photo */}
+      {mode === 'inspect' && (selectedCategory?.isStandee || selectedCategory?.isProjectorPoster || (selectedCategory?.isPhoto && (!selectedCategory?.caption || !selectedCategory?.caption.trim()))) && (
         <div
           className="absolute inset-0 z-10 cursor-pointer pointer-events-auto"
           onClick={handleCloseInspect}
