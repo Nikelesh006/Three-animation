@@ -177,24 +177,7 @@ async function main() {
     fs.writeFileSync(path.join(ARTIFACT_DIR, 'viewpoint-3-mezzanine-from-ground.png'), Buffer.from(vp3Shot.result.data, 'base64'));
     console.log('Saved viewpoint-3-mezzanine-from-ground.png');
 
-    // VIEWPOINT 4: Beside projector looking toward wall to show beam in profile
-    console.log('Capturing Viewpoint 4: Beside projector looking toward wall to show beam in profile...');
-    await send('Runtime.evaluate', {
-      expression: `
-        const canvas = document.querySelector('canvas');
-        if (canvas && canvas.__r3f) {
-          const state = canvas.__r3f.root.getState();
-          state.camera.position.set(-4.5, 4.8, 1.8);
-          state.camera.lookAt(-10.49, 2.3, 0.0);
-        }
-      `
-    });
-    await sleep(800);
-    const vp4Shot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(ARTIFACT_DIR, 'viewpoint-4-projector-beam-profile.png'), Buffer.from(vp4Shot.result.data, 'base64'));
-    console.log('Saved viewpoint-4-projector-beam-profile.png');
-
-    console.log('All 4 viewpoint screenshots captured successfully!');
+    console.log('All 3 viewpoint screenshots captured successfully!');
 
     ws.close();
   } catch (err) {

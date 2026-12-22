@@ -26,10 +26,10 @@ export const SKILL_CATEGORIES = [
     image: '/ms_dhoni.jpg',
     wall: 'west',
     floor: 0,
-    position: [-10.42, 1.75, 2.4],
+    position: [-10.42, 1.75, 1.5],
     rotation: [0, Math.PI / 2, 0],
-    inspectCam: [-7.62, 1.75, 2.4],
-    inspectTarget: [-10.42, 1.75, 2.4],
+    inspectCam: [-7.62, 1.75, 1.5],
+    inspectTarget: [-10.42, 1.75, 1.5],
     tags: ['ICC World Cup', '91* in Final', 'Wankhede', 'April 2, 2011', 'Jersey #7'],
     highlights: [
       { label: 'Final Knock', value: '91* (79 balls, 8x4, 2x6)' },
