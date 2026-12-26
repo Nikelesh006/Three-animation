@@ -3,6 +3,8 @@ import { SKILL_CATEGORIES, HEADLINE as DEFAULT_HEADLINE } from './constants/skil
 import { Box, Trophy, ArrowLeft, ArrowRight } from 'lucide-react';
 import PageTransition from './components/PageTransition';
 import dhoniPortraitUrl from './assets/dhoni-cutout.png';
+import dhoniIndiaPortraitUrl from './assets/dhoni-india-cutout.png';
+import dhoni2019PortraitUrl from './assets/dhoni-2019-cutout.png';
 import p01 from './assets/gallery/web/photo-01.webp';
 import p02 from './assets/gallery/web/photo-02.webp';
 import p03 from './assets/gallery/web/photo-03.webp';
@@ -26,7 +28,7 @@ export const TRANSITION_CONFIG = {
   coverDuration: 1.4,     // seconds
   logoHold: 0.45,         // seconds
   slideUpDuration: 0.85,  // seconds
-  panelColor: '#ff4d00'   // bold orange accent color
+  panelColor: '#f5c518'   // bold yellow accent color
 };
 
 // Lazy-load the heavy 3D gallery bundle
@@ -278,6 +280,43 @@ function ConcaveCarousel({ cards }) {
  * Cinematic Dark Hero Home Page with 3D concave photo carousel behind centered Dhoni cutout
  */
 function HomePage({ onEnter }) {
+  const [heroIndex, setHeroIndex] = useState(0); // 0: CSK yellow, 1: long-hair India, 2: 2019 WC India
+  const wheelLockRef = useRef(0);
+  const touchStartYRef = useRef(null);
+
+  const heroImages = [
+    { src: dhoniPortraitUrl, alt: 'MS Dhoni in CSK jersey' },
+    { src: dhoniIndiaPortraitUrl, alt: 'MS Dhoni in Team India jersey' },
+    { src: dhoni2019PortraitUrl, alt: 'MS Dhoni in 2019 World Cup jersey' }
+  ];
+
+  const handleWheel = useCallback((e) => {
+    const now = performance.now();
+    if (now - wheelLockRef.current < 450) return;
+    if (Math.abs(e.deltaY) < 18) return;
+
+    if (e.deltaY > 0) {
+      setHeroIndex((prev) => Math.min(2, prev + 1));
+      wheelLockRef.current = now;
+    } else if (e.deltaY < 0) {
+      setHeroIndex((prev) => Math.max(0, prev - 1));
+      wheelLockRef.current = now;
+    }
+  }, []);
+
+  const handleTouchStart = useCallback((e) => {
+    touchStartYRef.current = e.touches[0]?.clientY ?? null;
+  }, []);
+
+  const handleTouchEnd = useCallback((e) => {
+    if (touchStartYRef.current === null) return;
+    const endY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+    const delta = touchStartYRef.current - endY;
+    touchStartYRef.current = null;
+    if (Math.abs(delta) < 35) return;
+    setHeroIndex((prev) => (delta > 0 ? Math.min(2, prev + 1) : Math.max(0, prev - 1)));
+  }, []);
+
   const stripCards = [
     { src: p01, alt: 'World Cup Glory' },
     { src: p02, alt: 'T20 Triumph' },
@@ -291,7 +330,12 @@ function HomePage({ onEnter }) {
   ];
 
   return (
-    <div className="relative w-full h-full bg-[#121110] text-white overflow-hidden select-none flex flex-col justify-end">
+    <div
+      onWheel={handleWheel}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="relative w-full h-full bg-[#121110] text-white overflow-hidden select-none flex flex-col justify-end"
+    >
       {/* Subtle ambient grey backdrop glow */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
@@ -325,21 +369,32 @@ function HomePage({ onEnter }) {
         aria-hidden="true"
       />
 
-      {/* 2. Central MS Dhoni Cutout Portrait (in front of the curved strip) */}
+      {/* 2. Central MS Dhoni Cutout Portraits (smooth crossfade on scroll) */}
       <div
         className="pointer-events-none absolute inset-x-0 bottom-0 top-[6%] sm:top-[5%] flex items-end justify-center z-10"
         aria-hidden="true"
       >
         <div className="relative h-full w-full flex items-end justify-center">
-          <img
-            src={dhoniPortraitUrl}
-            alt=""
-            className="h-[92%] sm:h-[96%] w-auto max-w-none object-contain object-bottom"
-            style={{
-              filter:
-                'brightness(0.95) contrast(1.08) saturate(0.96) drop-shadow(0 0 38px rgba(175, 175, 175, 0.26)) drop-shadow(0 24px 60px rgba(0, 0, 0, 0.85))'
-            }}
-          />
+          {heroImages.map((hero, idx) => {
+            const isActive = heroIndex === idx;
+            return (
+              <img
+                key={idx}
+                src={hero.src}
+                alt={hero.alt}
+                className="absolute bottom-0 h-[92%] sm:h-[96%] w-auto max-w-none object-contain object-bottom transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                style={{
+                  opacity: isActive ? 1 : 0,
+                  transform: isActive
+                    ? 'translate3d(0, 0px, 0) scale(1)'
+                    : `translate3d(0, ${idx > heroIndex ? 28 : -28}px, 0) scale(0.97)`,
+                  filter:
+                    'brightness(0.95) contrast(1.08) saturate(0.96) drop-shadow(0 0 38px rgba(175, 175, 175, 0.26)) drop-shadow(0 24px 60px rgba(0, 0, 0, 0.85))'
+                }}
+                draggable={false}
+              />
+            );
+          })}
           {/* Soft dark fade melting lower torso seamlessly into hero backdrop */}
           <div
             className="absolute inset-x-0 bottom-0 h-[44%]"
@@ -349,6 +404,25 @@ function HomePage({ onEnter }) {
             }}
           />
         </div>
+      </div>
+
+      {/* Subtle Scroll / Portrait Switch Indicator on Right Edge */}
+      <div className="absolute right-5 sm:right-7 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2.5">
+        {heroImages.map((hero, idx) => {
+          const isActive = heroIndex === idx;
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setHeroIndex(idx)}
+              aria-label={`Show ${hero.alt}`}
+              aria-pressed={isActive}
+              className={`w-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                isActive ? 'h-6 bg-white' : 'h-1.5 bg-white/35 hover:bg-white/65'
+              }`}
+            />
+          );
+        })}
       </div>
 
       {/* 3. Foreground Lower Editorial Typography & CTA */}
@@ -695,8 +769,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Accessible Bottom View Switcher (Home / Works / About) */}
-      {!(isExpanded && !showHome && viewMode === '3d') && (
+      {/* Accessible Bottom View Switcher (Works / About — hidden on Home page and full-screen 3D walk) */}
+      {!showHome && !(isExpanded && viewMode === '3d') && (
         <nav
           aria-label="Page navigation"
           className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 shadow-2xl"
@@ -715,7 +789,7 @@ export default function App() {
                 aria-current={isCurrent ? 'page' : undefined}
                 className={`px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${
                   isCurrent
-                    ? 'bg-[#ff4d00] text-white'
+                    ? 'bg-[#f5c518] text-black'
                     : 'text-white/75 hover:text-white hover:bg-white/10'
                 }`}
               >

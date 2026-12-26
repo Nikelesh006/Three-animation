@@ -21,7 +21,7 @@ export default function PageTransition({
   coverDuration = 1.4,
   logoHold = 0.45,
   slideUpDuration = 0.85,
-  panelColor = '#ff4d00',
+  panelColor = '#f5c518',
   transitionKey,
   onCovered
 }) {
