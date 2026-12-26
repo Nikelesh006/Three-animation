@@ -417,9 +417,8 @@ function HomePage({ onEnter }) {
               onClick={() => setHeroIndex(idx)}
               aria-label={`Show ${hero.alt}`}
               aria-pressed={isActive}
-              className={`w-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                isActive ? 'h-6 bg-white' : 'h-1.5 bg-white/35 hover:bg-white/65'
-              }`}
+              className={`w-1.5 rounded-full transition-all duration-300 cursor-pointer ${isActive ? 'h-6 bg-white' : 'h-1.5 bg-white/35 hover:bg-white/65'
+                }`}
             />
           );
         })}
@@ -620,11 +619,10 @@ export default function App() {
         <div className="relative w-full h-full">
           {/* LEFT PANEL: 50% Desktop width / Split intro */}
           <div
-            className={`${
-              isNarrowDesktop && !isExpanded
-                ? 'relative w-full px-[5vw] pt-12 pb-8'
-                : 'absolute top-0 left-0 w-full min-[900px]:w-1/2 h-full z-10'
-            } bg-[#f5f5f3] flex flex-col justify-between px-[5vw] py-[6vh] transition-all duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)]`}
+            className={`${isNarrowDesktop && !isExpanded
+              ? 'relative w-full px-[5vw] pt-12 pb-8'
+              : 'absolute top-0 left-0 w-full min-[900px]:w-1/2 h-full z-10'
+              } bg-[#f5f5f3] flex flex-col justify-between px-[5vw] py-[6vh] transition-all duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)]`}
             style={{
               transform: isExpanded ? 'translateX(-40px)' : 'none',
               opacity: isExpanded ? 0 : 1,
@@ -701,20 +699,19 @@ export default function App() {
 
           {/* RIGHT HALF: 3D GALLERY CANVAS (Expands to 100% on enter) */}
           <div
-            className={`${
-              isNarrowDesktop && !isExpanded
-                ? 'relative w-full h-[60vh] overflow-hidden'
-                : 'absolute top-0 bottom-0 overflow-hidden'
-            } transition-all duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)]`}
+            className={`${isNarrowDesktop && !isExpanded
+              ? 'relative w-full h-[60vh] overflow-hidden'
+              : 'absolute top-0 bottom-0 overflow-hidden'
+              } transition-all duration-[800ms] ease-[cubic-bezier(0.65,0,0.35,1)]`}
             style={
               isNarrowDesktop && !isExpanded
                 ? {}
                 : {
-                    left: isExpanded ? '0%' : '50%',
-                    width: isExpanded ? '100%' : '50%',
-                    height: '100%',
-                    zIndex: isExpanded ? 30 : 0
-                  }
+                  left: isExpanded ? '0%' : '50%',
+                  width: isExpanded ? '100%' : '50%',
+                  height: '100%',
+                  zIndex: isExpanded ? 30 : 0
+                }
             }
           >
             <Suspense fallback={<SkillsLoadingFallback />}>
@@ -769,8 +766,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Accessible Bottom View Switcher (Works / About — hidden on Home page and full-screen 3D walk) */}
-      {!showHome && !(isExpanded && viewMode === '3d') && (
+      {/* Accessible Bottom View Switcher (shown only on Archive/About view — hidden on Home & 3D house pages) */}
+      {!showHome && viewMode !== '3d' && (
         <nav
           aria-label="Page navigation"
           className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 p-1 rounded-full bg-black/75 backdrop-blur-md border border-white/15 shadow-2xl"
@@ -787,11 +784,10 @@ export default function App() {
                 type="button"
                 onClick={() => navigateTo(item.id)}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${
-                  isCurrent
-                    ? 'bg-[#f5c518] text-black'
-                    : 'text-white/75 hover:text-white hover:bg-white/10'
-                }`}
+                className={`px-4 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-[0.12em] font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 ${isCurrent
+                  ? 'bg-[#f5c518] text-black'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
               >
                 {item.label}
               </button>

@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { RoundedBox, Text } from '@react-three/drei';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import dhoniCutoutUrl from '../assets/dhoni-cutout.png';
+import dhoniWallCollageUrl from '../assets/dhoni-wall-collage.png';
 import p01 from '../assets/gallery/web/photo-01.webp';
 import p02 from '../assets/gallery/web/photo-02.webp';
 import p03 from '../assets/gallery/web/photo-03.webp';
@@ -14,6 +15,7 @@ import p07 from '../assets/gallery/web/photo-07.webp';
 import p08 from '../assets/gallery/web/photo-08.webp';
 import p09 from '../assets/gallery/web/photo-09.webp';
 import FramedGalleryPhotos, { placeInZone, PHOTO_ASPECTS, getFrameMetrics } from './FramedGalleryPhotos';
+import LegendCenterpiece from './LegendCenterpiece';
 import { SKILL_CATEGORIES } from '../constants/skillsData';
 import {
   IccWorldCupTrophy,
@@ -31,35 +33,35 @@ import { X, ArrowLeft, Trophy, Award, Medal } from 'lucide-react';
  * TWO-LEVEL LOFT ARCHITECTURE CONSTANTS (Meters)
  * ============================================================================
  */
-// 1. Main Hall Dimensions (21m W x 14m D x 6.5m H)
-export const ROOM_WIDTH = 21;       // X: -10.5 to +10.5 (West to East)
-export const ROOM_DEPTH = 14;       // Z: -7.0 to +7.0 (North to South)
-export const ROOM_HEIGHT = 6.5;     // Y: 0 to 6.5 (Floor to Eaves / Wall Top)
-export const ROOF_RIDGE_HEIGHT = 4.2; // Triangle gable rise above eaves (peak at Y = 10.7m)
+// 1. Main Hall Dimensions (Expanded: 28m W x 20m D x 9.0m H eaves, 15.2m ridge)
+export const ROOM_WIDTH = 28;       // X: -14.0 to +14.0 (West to East)
+export const ROOM_DEPTH = 20;       // Z: -10.0 to +10.0 (North to South)
+export const ROOM_HEIGHT = 12.0;    // Y: 0 to 12.0 (Floor to Ceiling — ~5.1m headroom on upper floor)
+export const ROOF_RIDGE_HEIGHT = 6.2; // Unused while ceiling is flat
 export const WALL_CLEARANCE = 0.4;  // 0.4m clearance from outer walls
 
-// 2. Mezzanine Dimensions (Upper Floor)
-export const MEZZANINE_WIDTH = 21;     // X: -10.5 to +10.5 (Spans full width)
-export const MEZZANINE_DEPTH = 4.5;    // Z: -7.0 to -2.5 (along North wall)
-export const MEZZANINE_HEIGHT = 3.0;   // Top surface Y = 3.0m
-export const MEZZANINE_THICKNESS = 0.25; // Slab thickness 0.25m (ceiling under it is 2.8m, clear at eye height 1.65m)
-export const MEZZANINE_RAIL_H = 1.1;   // Railing height = 1.1m (Y = 3.0 to 4.1)
-export const MEZZANINE_Z_FRONT = -2.5; // Front edge of mezzanine slab
-export const MEZZANINE_Z_BACK = -7.0;  // Back edge against North wall
+// 2. Mezzanine / First Floor Dimensions (bottom at Y = 6.61m touches top of MS DHONI halo ring)
+export const MEZZANINE_WIDTH = 28;     // X: -14.0 to +14.0 (Spans full width)
+export const MEZZANINE_DEPTH = 5.5;    // Z: -10.0 to -4.5 (along North wall)
+export const MEZZANINE_HEIGHT = 6.86;  // Top surface Y = 6.86m (bottom 6.61m meets halo ring top 6.61m)
+export const MEZZANINE_THICKNESS = 0.25;
+export const MEZZANINE_RAIL_H = 1.1;   // Railing height = 1.1m (Y = 6.86 to 7.96)
+export const MEZZANINE_Z_FRONT = -4.5; // Front edge of mezzanine slab
+export const MEZZANINE_Z_BACK = -10.0; // Back edge against North wall
 
-// 3. Staircase Dimensions (East Wall - Single Straight Flight, All White)
-export const STAIR_WIDTH = 1.4;        // Width across X: 9.05 to 10.45
-export const STAIR_RUN = 7.14;         // Run along Z: +4.64 (bottom) to -2.5 (top landing)
-export const STAIR_RISE = 3.0;         // Rise Y: 0 to 3.0m
-export const STAIR_STEPS_COUNT = 17;   // 17 steps (0.176m rise, 0.42m run)
-export const STAIR_X_MIN = 9.05;       // Open side stringer
-export const STAIR_X_MAX = 10.45;      // Wall side stringer
-export const STAIR_Z_START = 4.64;     // Foot of stairs on ground floor
-export const STAIR_Z_END = -2.5;       // Top landing onto mezzanine
+// 3. Staircase Dimensions (East Wall - Single Straight Flight, White Steps & Trim)
+export const STAIR_WIDTH = 1.4;        // Width across X: 12.55 to 13.95
+export const STAIR_RUN = 13.0;         // Run along Z: +8.5 (bottom) to -4.5 (top landing)
+export const STAIR_RISE = 6.86;        // Rise Y: 0 to 6.86m (matches MEZZANINE_HEIGHT)
+export const STAIR_STEPS_COUNT = 36;   // 36 steps (~0.19m rise, ~0.36m run)
+export const STAIR_X_MIN = 12.55;      // Open side stringer
+export const STAIR_X_MAX = 13.95;      // Wall side stringer
+export const STAIR_Z_START = 8.5;      // Foot of stairs on ground floor
+export const STAIR_Z_END = -4.5;       // Top landing onto mezzanine
 
-// 4. The ONLY Column / Pillar (Shifted 0.45m East along mezzanine front edge to achieve 0 blocked sightlines)
-export const PILLAR_X = 0.45;          // Shifted 0.45m from center (clears all 100 sightlines across all 5 viewpoints)
-export const PILLAR_Z = -2.5;          // At mezzanine front edge
+// 4. The ONLY Column / Pillar (Along mezzanine front edge)
+export const PILLAR_X = 0.45;
+export const PILLAR_Z = -4.5;          // At mezzanine front edge
 export const PILLAR_SIZE = 0.4;
 
 // 5. Central Plinth Location (Ground Floor World Cup Centerpiece)
@@ -73,16 +75,18 @@ export const ACCENT_WALL = 'navy';
 export const SHOW_IMAGES = false;
 export const SHOW_WALL_CONTENT = false;
 export const SHOW_ROOM_OBJECTS = false;
+export const SHOW_WALL_COLLAGE = true;
+export const SHOW_LEGEND_CENTERPIECE = true;
 
 // 7. Player & Movement Constants
 export const EYE_HEIGHT_OFFSET = 1.65; // Eye height above floor level (1.65m)
 export const WALK_SPEED = 2.6;         // Normal walking speed on flat (2.6 m/s)
 export const STAIR_SPEED = 1.5;        // Speed on stairs (1.5 m/s)
-export const SPAWN_POS = [0, EYE_HEIGHT_OFFSET, 5.0]; // Near South entrance facing North
+export const SPAWN_POS = [0, EYE_HEIGHT_OFFSET, 7.2]; // Near South entrance facing North
 
 // 8. Preview Camera Constants
-export const PREVIEW_CAM_POS = [-7.2, EYE_HEIGHT_OFFSET, 5.0];
-export const PREVIEW_CAM_TARGET = [2.4, 2.4, -2.5];
+export const PREVIEW_CAM_POS = [-9.5, EYE_HEIGHT_OFFSET, 7.0];
+export const PREVIEW_CAM_TARGET = [2.8, 3.0, -3.5];
 export const PREVIEW_DRIFT_AMP = 0.16;
 export const PREVIEW_DRIFT_PERIOD = 20;
 export const PREVIEW_PARALLAX_MAX_DEG = 1.8;
@@ -147,15 +151,15 @@ export const ZONES = [
 
 // 11. 9 Art Gallery Wall Photographs Data
 export const PHOTOS = [
-  { id: 1, src: p01, height: 1.9,  zone: 'upperNorthWest', title: 'World Cup Glory', year: '2011 · Mumbai' },
-  { id: 2, src: p02, height: 2.4,  zone: 'south',          title: 'T20 Triumph', year: '2007 · Johannesburg' }, // hero piece
-  { id: 3, src: p03, height: 1.5,  zone: 'northUnder',     title: 'Yellow Pride', year: '2023 · Ahmedabad' },
-  { id: 4, src: p04, height: 1.7,  zone: 'northUnder',     title: 'Lightning Reflexes', year: 'Wicketkeeping Mastery' },
-  { id: 5, src: p05, height: 1.8,  zone: 'northUnder',     title: 'Captain Cool', year: 'Iconic Salute' },
-  { id: 6, src: p06, height: 1.7,  zone: 'upperWestEnd',   title: 'Brothers in Arms', year: 'Boundary Hug' },
-  { id: 7, src: p07, height: 1.35, zone: 'south',          title: 'Immortal Six', year: 'Signed Collector Archive' },
-  { id: 8, src: p08, height: 2.0,  zone: 'south',          title: 'CSK Champions', year: 'Trophy Celebration' },
-  { id: 9, src: p09, height: 1.05, zone: 'northUnder',     title: 'Team India Euphoria', year: 'Final Moment' },
+  { id: 1, src: p01, height: 1.9, zone: 'upperNorthWest', title: 'World Cup Glory', year: '2011 · Mumbai' },
+  { id: 2, src: p02, height: 2.4, zone: 'south', title: 'T20 Triumph', year: '2007 · Johannesburg' }, // hero piece
+  { id: 3, src: p03, height: 1.5, zone: 'northUnder', title: 'Yellow Pride', year: '2023 · Ahmedabad' },
+  { id: 4, src: p04, height: 1.7, zone: 'northUnder', title: 'Lightning Reflexes', year: 'Wicketkeeping Mastery' },
+  { id: 5, src: p05, height: 1.8, zone: 'northUnder', title: 'Captain Cool', year: 'Iconic Salute' },
+  { id: 6, src: p06, height: 1.7, zone: 'upperWestEnd', title: 'Brothers in Arms', year: 'Boundary Hug' },
+  { id: 7, src: p07, height: 1.35, zone: 'south', title: 'Immortal Six', year: 'Signed Collector Archive' },
+  { id: 8, src: p08, height: 2.0, zone: 'south', title: 'CSK Champions', year: 'Trophy Celebration' },
+  { id: 9, src: p09, height: 1.05, zone: 'northUnder', title: 'Team India Euphoria', year: 'Final Moment' },
 ];
 
 /**
@@ -179,12 +183,9 @@ export function groundHeightAt(x, z, currentY = 0) {
     return THREE.MathUtils.clamp(t * STAIR_RISE, 0, STAIR_RISE);
   }
 
-  // Mezzanine slab
-  if (z <= MEZZANINE_Z_FRONT) {
-    if (currentY >= 1.8) {
-      return MEZZANINE_HEIGHT;
-    }
-    return 0.0;
+  // First floor / mezzanine balcony above the Dhoni label
+  if (z <= MEZZANINE_Z_FRONT && currentY >= MEZZANINE_HEIGHT - 1.5) {
+    return MEZZANINE_HEIGHT;
   }
 
   return 0.0;
@@ -194,29 +195,26 @@ export function checkCollision(x, z, currentY) {
   const gh = groundHeightAt(x, z, currentY);
   if (gh === null) return true;
 
-  const isUpper = currentY >= 1.8;
+  const isUpper = currentY >= MEZZANINE_HEIGHT - 1.5;
 
   if (isUpper) {
-    // Mezzanine railing
+    // Mezzanine railing (except staircase opening)
     if (z > MEZZANINE_Z_FRONT - WALL_CLEARANCE && (x < STAIR_X_MIN - 0.2 || x > STAIR_X_MAX + 0.2)) {
       return true;
     }
   } else {
-    // 1. Cannot walk through stair stringer
+    // Cannot walk through stair stringer from the side
     if (x >= STAIR_X_MIN - WALL_CLEARANCE && x <= STAIR_X_MIN + 0.15 && z >= STAIR_Z_END && z <= STAIR_Z_START - 0.2) {
-      return true;
-    }
-
-    // 2. The ONE pillar (0.4m x 0.4m at X = 2.2, Z = -2.5) with 0.4m clearance
-    if (
-      Math.abs(x - PILLAR_X) < PILLAR_SIZE / 2 + WALL_CLEARANCE &&
-      Math.abs(z - PILLAR_Z) < PILLAR_SIZE / 2 + WALL_CLEARANCE
-    ) {
       return true;
     }
 
     // 3. Central World Cup trophy plinth at [0, 1.6]
     if (SHOW_ROOM_OBJECTS && Math.hypot(x - PLINTH_X, z - PLINTH_Z) < 0.57 + WALL_CLEARANCE) {
+      return true;
+    }
+
+    // 3b. Legend Centerpiece circular hero stage centered near North wall [0, -7.0] (radius 2.75m)
+    if (SHOW_LEGEND_CENTERPIECE && Math.hypot(x - 0, z - (-7.0)) < 2.75 + WALL_CLEARANCE) {
       return true;
     }
 
@@ -370,9 +368,9 @@ function TrussBar({ x1, y1, x2, y2, thickness = 0.08, depth = 0.08, color = '#eb
  * White Open-Web Triangular Gallery Trusses (Howe truss with crisp diagonals & king post)
  */
 function RoofBeams() {
-  const beamZPositions = useMemo(() => [-4.0, 0.0, 4.0], []);
+  const beamZPositions = useMemo(() => [0.0], []);
   const halfW = ROOM_WIDTH / 2;
-  const y0 = 6.32;
+  const y0 = ROOM_HEIGHT - 0.18;
   const yPeak = ROOM_HEIGHT + ROOF_RIDGE_HEIGHT - 0.14;
   const ridgeH = yPeak - y0;
   const topY = (x) => y0 + ridgeH * (1 - Math.abs(x) / halfW);
@@ -616,7 +614,7 @@ function Staircase() {
         castShadow
       >
         <boxGeometry args={[0.05, 0.22, stringerLength]} />
-        <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
+        <meshStandardMaterial color="#ffffff" roughness={0.65} metalness={0.0} />
       </mesh>
 
       <mesh
@@ -625,7 +623,7 @@ function Staircase() {
         castShadow
       >
         <boxGeometry args={[0.05, 0.22, stringerLength]} />
-        <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
+        <meshStandardMaterial color="#ffffff" roughness={0.65} metalness={0.0} />
       </mesh>
 
       <mesh
@@ -633,7 +631,7 @@ function Staircase() {
         rotation={[slopeAngle, 0, 0]}
       >
         <boxGeometry args={[0.04, 0.04, stringerLength + 0.15]} />
-        <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
+        <meshStandardMaterial color="#ffffff" roughness={0.55} metalness={0.0} />
       </mesh>
 
       <instancedMesh ref={balustersMeshRef} args={[null, null, 26]}>
@@ -676,7 +674,7 @@ function MezzanineRailing() {
     <group>
       <mesh position={[railCenterX, MEZZANINE_HEIGHT + MEZZANINE_RAIL_H - 0.02, MEZZANINE_Z_FRONT]}>
         <boxGeometry args={[railLength, 0.04, 0.04]} />
-        <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
+        <meshStandardMaterial color="#ffffff" roughness={0.55} metalness={0.0} />
       </mesh>
 
       <mesh position={[railCenterX, MEZZANINE_HEIGHT + 0.05, MEZZANINE_Z_FRONT]}>
@@ -689,12 +687,15 @@ function MezzanineRailing() {
         <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
       </instancedMesh>
 
-      {[-10.3, -6.8, -3.4, 0.0, 3.4, 6.8, 8.85].map((px) => (
-        <mesh key={px} position={[px, MEZZANINE_HEIGHT + 0.55, MEZZANINE_Z_FRONT]}>
-          <boxGeometry args={[0.05, 1.1, 0.05]} />
-          <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
-        </mesh>
-      ))}
+      {Array.from({ length: 8 }).map((_, idx) => {
+        const px = THREE.MathUtils.lerp(railStart, railEnd, idx / 7);
+        return (
+          <mesh key={idx} position={[px, MEZZANINE_HEIGHT + 0.55, MEZZANINE_Z_FRONT]}>
+            <boxGeometry args={[0.05, 1.1, 0.05]} />
+            <meshStandardMaterial color="#f4f4f2" roughness={0.85} metalness={0.0} />
+          </mesh>
+        );
+      })}
     </group>
   );
 }
@@ -766,72 +767,41 @@ function LoftArchitecture({ onWallClick }) {
       {/* 1. Ground Floor: Polished concrete (#d9d7d1, roughness 0.35, tiled procedural noise) */}
       <ConcreteFloor onWallClick={onWallClick} />
 
-      {/* 2. Triangular Gable Roof with Glowing Industrial Skylights (ridge peak at Y = 10.7m) */}
-      <group position={[-halfW / 2, roofCenterY, 0]} rotation={[0, 0, slopeAngle]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[slopeLen, ROOM_DEPTH]} />
-          <meshStandardMaterial color="#f5f6f7" roughness={0.9} side={THREE.DoubleSide} />
-        </mesh>
-        {/* West Slope Skylights: 2 rows (upper near ridge, lower near eaves) × 2 bays along Z */}
-        {[-3.4, 3.4].map((sz) => (
-          <group key={`ws-bay-${sz}`}>
-            <group position={[2.25, -0.025, sz]} rotation={[Math.PI / 2, 0, 0]}>
-              <SkylightGrid width={2.15} length={5.2} cols={2} rows={5} />
-            </group>
-            <group position={[-2.25, -0.025, sz]} rotation={[Math.PI / 2, 0, 0]}>
-              <SkylightGrid width={2.15} length={5.2} cols={2} rows={5} />
-            </group>
-          </group>
-        ))}
+      {/* 2. Flat Brown Ceiling (Y = ROOM_HEIGHT) with 2 Centered Glowing Skylights */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, ROOM_HEIGHT, 0]}>
+        <planeGeometry args={[ROOM_WIDTH, ROOM_DEPTH]} />
+        <meshStandardMaterial color="#9f8472" roughness={0.78} />
+      </mesh>
+      {/* West & East Ceiling Skylights */}
+      <group position={[-6.5, ROOM_HEIGHT - 0.025, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <SkylightGrid width={3.0} length={8.5} cols={2} rows={6} />
       </group>
-      <group position={[halfW / 2, roofCenterY, 0]} rotation={[0, 0, -slopeAngle]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[slopeLen, ROOM_DEPTH]} />
-          <meshStandardMaterial color="#f5f6f7" roughness={0.9} side={THREE.DoubleSide} />
-        </mesh>
-        {/* East Slope Skylights: 2 rows (upper near ridge, lower near eaves) × 2 bays along Z */}
-        {[-3.4, 3.4].map((sz) => (
-          <group key={`es-bay-${sz}`}>
-            <group position={[-2.25, -0.025, sz]} rotation={[Math.PI / 2, 0, 0]}>
-              <SkylightGrid width={2.15} length={5.2} cols={2} rows={5} />
-            </group>
-            <group position={[2.25, -0.025, sz]} rotation={[Math.PI / 2, 0, 0]}>
-              <SkylightGrid width={2.15} length={5.2} cols={2} rows={5} />
-            </group>
-          </group>
-        ))}
+      <group position={[6.5, ROOM_HEIGHT - 0.025, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <SkylightGrid width={3.0} length={8.5} cols={2} rows={6} />
       </group>
 
-      {/* Triangular Gable End Walls (North & South, closing Y = 6.5m to 10.7m) */}
-      <mesh geometry={gableGeo} position={[0, ROOM_HEIGHT, -ROOM_DEPTH / 2]} rotation={[0, 0, 0]} receiveShadow onClick={onWallClick}>
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} side={THREE.DoubleSide} />
-      </mesh>
-      <mesh geometry={gableGeo} position={[0, ROOM_HEIGHT, ROOM_DEPTH / 2]} rotation={[0, Math.PI, 0]} receiveShadow onClick={onWallClick}>
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} side={THREE.DoubleSide} />
-      </mesh>
-
-      {/* 3. North / Back Wall (Z = -7.0): White (#f7f7f5) */}
+      {/* 3. North / Back Wall (Z = -7.0): Yellow (#f5c518) */}
       <mesh position={[0, ROOM_HEIGHT / 2, -ROOM_DEPTH / 2]} rotation={[0, 0, 0]} receiveShadow onClick={onWallClick}>
         <planeGeometry args={[ROOM_WIDTH, ROOM_HEIGHT]} />
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} />
+        <meshStandardMaterial color="#f5c518" roughness={0.78} />
       </mesh>
 
-      {/* 4. South / Front Wall (Z = +7.0): White (#f7f7f5) */}
+      {/* 4. South / Front Wall (Z = +7.0): Yellow (#f5c518) */}
       <mesh position={[0, ROOM_HEIGHT / 2, ROOM_DEPTH / 2]} rotation={[0, Math.PI, 0]} receiveShadow onClick={onWallClick}>
         <planeGeometry args={[ROOM_WIDTH, ROOM_HEIGHT]} />
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} />
+        <meshStandardMaterial color="#f5c518" roughness={0.78} />
       </mesh>
 
-      {/* 5. West Wall (X = -10.5): White (#f7f7f5) */}
+      {/* 5. West Wall (X = -10.5): Yellow (#f5c518) */}
       <mesh position={[-ROOM_WIDTH / 2, ROOM_HEIGHT / 2, 0]} rotation={[0, Math.PI / 2, 0]} receiveShadow onClick={onWallClick}>
         <planeGeometry args={[ROOM_DEPTH, ROOM_HEIGHT]} />
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} />
+        <meshStandardMaterial color="#f5c518" roughness={0.78} />
       </mesh>
 
-      {/* 6. East Wall (X = +10.5): White (#f7f7f5) */}
+      {/* 6. East Wall (X = +10.5): Yellow (#f5c518) */}
       <mesh position={[ROOM_WIDTH / 2, ROOM_HEIGHT / 2, 0]} rotation={[0, -Math.PI / 2, 0]} receiveShadow onClick={onWallClick}>
         <planeGeometry args={[ROOM_DEPTH, ROOM_HEIGHT]} />
-        <meshStandardMaterial color="#f7f7f5" roughness={0.85} />
+        <meshStandardMaterial color="#f5c518" roughness={0.78} />
       </mesh>
 
       {/* 7. ONE ACCENT WALL: 8m wide floor-to-ceiling on West wall behind main 2011 cluster */}
@@ -850,38 +820,38 @@ function LoftArchitecture({ onWallClick }) {
         </mesh>
       )}
 
-      {/* 8. 12 cm Tall Baseboards (#b8b8b2) along every wall base */}
+      {/* 8. 12 cm Tall Baseboards (White #ffffff) along every wall base */}
       {/* North Baseboard */}
       <mesh position={[0, 0.06, -ROOM_DEPTH / 2 + 0.02]}>
         <boxGeometry args={[ROOM_WIDTH, 0.12, 0.02]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
       {/* South Baseboard */}
       <mesh position={[0, 0.06, ROOM_DEPTH / 2 - 0.02]}>
         <boxGeometry args={[ROOM_WIDTH, 0.12, 0.02]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
       {/* West Baseboard */}
       <mesh position={[-ROOM_WIDTH / 2 + 0.02, 0.06, 0]}>
         <boxGeometry args={[0.02, 0.12, ROOM_DEPTH]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
       {/* East Baseboard */}
       <mesh position={[ROOM_WIDTH / 2 - 0.02, 0.06, 0]}>
         <boxGeometry args={[0.02, 0.12, ROOM_DEPTH]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
-      {/* Mezzanine Upper Wall Baseboards */}
+      {/* Upper Floor White Baseboards */}
       <mesh position={[0, MEZZANINE_HEIGHT + 0.06, -ROOM_DEPTH / 2 + 0.02]}>
         <boxGeometry args={[MEZZANINE_WIDTH, 0.12, 0.02]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
       <mesh position={[-ROOM_WIDTH / 2 + 0.02, MEZZANINE_HEIGHT + 0.06, (MEZZANINE_Z_FRONT + MEZZANINE_Z_BACK) / 2]}>
         <boxGeometry args={[0.02, 0.12, MEZZANINE_DEPTH]} />
-        <meshStandardMaterial color="#b8b8b2" roughness={0.5} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
       </mesh>
 
-      {/* 9. MEZZANINE SLAB */}
+      {/* 9. CANTILEVERED FIRST FLOOR / MEZZANINE SLAB (directly above the "MS DHONI" label) */}
       <group position={[0, MEZZANINE_HEIGHT - MEZZANINE_THICKNESS / 2, (MEZZANINE_Z_FRONT + MEZZANINE_Z_BACK) / 2]}>
         <mesh castShadow receiveShadow onClick={onWallClick}>
           <boxGeometry args={[MEZZANINE_WIDTH, MEZZANINE_THICKNESS, MEZZANINE_DEPTH]} />
@@ -889,38 +859,17 @@ function LoftArchitecture({ onWallClick }) {
         </mesh>
       </group>
 
-      {/* Mezzanine Front Fascia Beam */}
+      {/* Mezzanine Front Fascia Beam (Crisp White border) */}
       <mesh position={[0, MEZZANINE_HEIGHT - 0.2, MEZZANINE_Z_FRONT + 0.025]}>
         <boxGeometry args={[MEZZANINE_WIDTH, 0.4, 0.05]} />
-        <meshStandardMaterial color="#f8fafc" roughness={0.6} metalness={0.0} />
-      </mesh>
-
-      {/* 10. THE ONLY PILLAR: Shifted to X = 2.2m along mezzanine front edge to open central entrance view */}
-      <mesh
-        position={[PILLAR_X, (MEZZANINE_HEIGHT - MEZZANINE_THICKNESS) / 2, PILLAR_Z]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[PILLAR_SIZE, MEZZANINE_HEIGHT - MEZZANINE_THICKNESS, PILLAR_SIZE]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.85} metalness={0.0} />
+        <meshStandardMaterial color="#ffffff" roughness={0.55} metalness={0.0} />
       </mesh>
 
       {/* 11. Mezzanine Front Railing */}
       <MezzanineRailing />
 
-      {/* 12. Open Staircase along East Wall */}
+      {/* 12. Open White Staircase along East Wall */}
       <Staircase />
-
-      {/* 13. Roof Beams (3 Thick Boxes, #cfd2d8) */}
-      <RoofBeams />
-
-      {/* 14. Windows */}
-      <group position={[10.46, 4.2, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
-        <WindowGrid width={4.5} height={2.4} cols={6} rows={4} />
-      </group>
-      <group position={[0.0, 5.0, -6.96]} rotation={[0, 0, 0]}>
-        <WindowGrid width={6.0} height={1.8} cols={6} rows={4} />
-      </group>
 
       {/* 15. Minimalist Museum Bench in Middle of Hall (Oak #e0cfb4, white legs) */}
       {SHOW_ROOM_OBJECTS && (
@@ -977,6 +926,49 @@ function LoftArchitecture({ onWallClick }) {
         );
       })}
     </group>
+  );
+}
+
+/**
+ * Transparent-background MS Dhoni poster collage sticker mounted on the East wall near the staircase
+ */
+function WallStickerCollage() {
+  const { gl } = useThree();
+  const height = 4.2;
+  const width = height * (688 / 875); // Exact trimmed aspect ratio
+
+  const texture = useMemo(() => {
+    const loader = new THREE.TextureLoader();
+    const tex = loader.load(dhoniWallCollageUrl);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.generateMipmaps = true;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    if (gl?.capabilities) {
+      tex.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
+    }
+    return tex;
+  }, [gl]);
+
+  useEffect(() => {
+    return () => {
+      if (texture) texture.dispose();
+    };
+  }, [texture]);
+
+  return (
+    <mesh
+      position={[-ROOM_WIDTH / 2 + 0.025, 3.6, 0.0]}
+      rotation={[0, Math.PI / 2, 0]}
+    >
+      <planeGeometry args={[width, height]} />
+      <meshBasicMaterial
+        map={texture}
+        transparent
+        alphaTest={0.05}
+        toneMapped={false}
+      />
+    </mesh>
   );
 }
 
@@ -1683,7 +1675,7 @@ function LoftController({
       if (document.pointerLockElement !== dom) {
         try {
           dom.requestPointerLock?.();
-        } catch (err) {}
+        } catch (err) { }
       }
     };
 
@@ -1786,7 +1778,7 @@ function LoftController({
       camera.lookAt(camera.position.clone().add(nextDir));
 
       euler.current.setFromQuaternion(camera.quaternion, 'YXZ');
-      onFloorChange?.(camera.position.y >= 2.5 ? 1 : 0);
+      onFloorChange?.(camera.position.y >= MEZZANINE_HEIGHT - 0.5 ? 1 : 0);
       return;
     }
 
@@ -1867,7 +1859,7 @@ function LoftController({
       const targetEyeY = groundY + EYE_HEIGHT_OFFSET;
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetEyeY, 0.2);
 
-      onFloorChange?.(camera.position.y >= 2.5 ? 1 : 0);
+      onFloorChange?.(camera.position.y >= MEZZANINE_HEIGHT - 0.5 ? 1 : 0);
 
       // Aim check towards Standee
       let canInspectDistance = false;
@@ -2121,16 +2113,16 @@ export default function SkillsGallery3D({
       if (canvas?.requestPointerLock) {
         canvas.requestPointerLock();
       }
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const sectionEl = document.getElementById('skills');
       if (sectionEl?.requestFullscreen) {
-        sectionEl.requestFullscreen().catch(() => {});
+        sectionEl.requestFullscreen().catch(() => { });
       } else if (sectionEl?.webkitRequestFullscreen) {
-        sectionEl.webkitRequestFullscreen().catch?.(() => {});
+        sectionEl.webkitRequestFullscreen().catch?.(() => { });
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   const handleExitGallery = () => {
@@ -2144,9 +2136,9 @@ export default function SkillsGallery3D({
         document.exitPointerLock?.();
       }
       if (document.fullscreenElement) {
-        document.exitFullscreen().catch?.(() => {});
+        document.exitFullscreen().catch?.(() => { });
       }
-    } catch (e) {}
+    } catch (e) { }
   };
 
   useEffect(() => {
@@ -2177,7 +2169,7 @@ export default function SkillsGallery3D({
           fov: 56,
           position: PREVIEW_CAM_POS,
           near: 0.1,
-          far: 45
+          far: 70
         }}
         className="w-full h-full touch-none pointer-events-auto cursor-crosshair"
         gl={{
@@ -2187,7 +2179,7 @@ export default function SkillsGallery3D({
         }}
       >
         <Suspense fallback={null}>
-          <fog attach="fog" args={['#f7f7f5', 22, 50]} />
+          <fog attach="fog" args={['#f7f7f5', 28, 65]} />
 
           {/* Environment Map reflections via RoomEnvironment & PMREMGenerator */}
           <GalleryEnvironment />
@@ -2206,11 +2198,11 @@ export default function SkillsGallery3D({
             shadow-mapSize-height={1024}
             shadow-bias={-0.0001}
             shadow-camera-near={1}
-            shadow-camera-far={32}
-            shadow-camera-left={-11.5}
-            shadow-camera-right={11.5}
-            shadow-camera-top={8.5}
-            shadow-camera-bottom={-8.5}
+            shadow-camera-far={42}
+            shadow-camera-left={-15.5}
+            shadow-camera-right={15.5}
+            shadow-camera-top={11.5}
+            shadow-camera-bottom={-11.5}
           />
 
           {/* REAL SPOTLIGHT 3: South Wall Hero Piece (Photo 2 - T20 Triumph, no shadows) */}
@@ -2231,10 +2223,18 @@ export default function SkillsGallery3D({
             }}
           />
 
+          {/* MS Dhoni Wall Sticker Collage on West Wall */}
+          {SHOW_WALL_COLLAGE && <WallStickerCollage />}
+
+          {/* MS Dhoni — The Legend Animated Trophy Centerpiece (centered cleanly under mezzanine) */}
+          {SHOW_LEGEND_CENTERPIECE && (
+            <LegendCenterpiece position={[0, 0, -7.0]} />
+          )}
+
           {/* Centerpiece Plinth [0, 0, 1.6]: Rotating 2011 Trophy inside Glass Case + REAL SPOTLIGHT 2 */}
           {SHOW_ROOM_OBJECTS && (
             <Centerpiece
-              onInspectCenter={() => {}}
+              onInspectCenter={() => { }}
               hideGlassCase={dpr[1] === 1}
               hideLightPool={dpr[1] === 1}
             />
@@ -2338,15 +2338,13 @@ export default function SkillsGallery3D({
 
       {/* 2. OVERLAY: SOLID BLACK ENTRY BAR (Preview state) */}
       <div
-        className={`absolute z-20 pointer-events-none transition-all duration-250 ease-out ${
-          isEnteringOrEntered || mode === 'walk' || mode === 'inspect'
-            ? 'opacity-0 scale-95 pointer-events-none'
-            : 'opacity-100 scale-100'
-        } ${
-          isTablet
+        className={`absolute z-20 pointer-events-none transition-all duration-250 ease-out ${isEnteringOrEntered || mode === 'walk' || mode === 'inspect'
+          ? 'opacity-0 scale-95 pointer-events-none'
+          : 'opacity-100 scale-100'
+          } ${isTablet
             ? 'top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%] max-w-[480px]'
             : 'top-[62%] -translate-y-1/2 left-0 max-w-[66%] w-auto'
-        }`}
+          }`}
       >
         <button
           type="button"
@@ -2363,15 +2361,13 @@ export default function SkillsGallery3D({
 
       {/* 3. OVERLAY: NAVIGATION HINTS UNDER ENTRY BAR (Preview state) */}
       <div
-        className={`absolute z-20 pointer-events-none transition-opacity duration-250 ease-out ${
-          isEnteringOrEntered || mode === 'walk' || mode === 'inspect'
-            ? 'opacity-0 pointer-events-none'
-            : 'opacity-100'
-        } ${
-          isTablet
+        className={`absolute z-20 pointer-events-none transition-opacity duration-250 ease-out ${isEnteringOrEntered || mode === 'walk' || mode === 'inspect'
+          ? 'opacity-0 pointer-events-none'
+          : 'opacity-100'
+          } ${isTablet
             ? 'top-[84%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90%]'
             : 'top-[84%] -translate-y-1/2 left-0 pl-[40px] max-w-[85%]'
-        }`}
+          }`}
       >
         {!isTouchDevice ? (
           <div
